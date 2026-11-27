@@ -1,0 +1,39 @@
+name: build
+
+# 在真正的 Windows 上用系统自带的 C# 编译器编译（和双击 build.bat 完全一样）。
+# 推送形如 v1.2 的标签时，自动把 exe 打包发布到 Releases。
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path GlassReader.exe, 使用说明.txt -DestinationPath GlassReader.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GlassReader
+          path: GlassReader.zip
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" GlassReader.zip --title "GlassReader ${{ github.ref_name }}" --generate-notes
