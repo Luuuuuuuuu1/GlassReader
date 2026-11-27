@@ -1,7 +1,7 @@
 name: build
 
 # 在真正的 Windows 上用系统自带的 C# 编译器编译（和双击 build.bat 完全一样）。
-# 推送形如 v1.2 的标签时，自动把 exe 打包发布到 Releases。
+# 新建形如 v1.2 的标签（或在网页上发布一个带这种标签的 Release）时，自动把 exe 打包传到 Releases。
 on:
   push:
     branches: [main]
@@ -36,4 +36,9 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" GlassReader.zip --title "GlassReader ${{ github.ref_name }}" --generate-notes
+        run: |
+          # 在网页上“发布新版本”时 Release 已经存在，只需把压缩包传上去；只推了标签的话先建一个
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "GlassReader $tag" --generate-notes }
+          gh release upload $tag GlassReader.zip --clobber

@@ -31,7 +31,7 @@
 
 因为用的是系统自带的老编译器，源码只能用 C# 5 的语法。
 
-每次推送，GitHub Actions 都会在 Windows 上跑一遍同样的编译；推送 `v1.2` 这样的标签时会自动发布到 Releases。
+每次推送，GitHub Actions 都会在 Windows 上跑一遍同样的编译；在 GitHub 上发布一个带 `v1.2` 这类标签的 Release 时，会自动把编译好的 `GlassReader.zip` 传上去。
 
 ## 源码结构
 
