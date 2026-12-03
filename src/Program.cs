@@ -7,8 +7,8 @@ using System.Windows;
 [assembly: AssemblyTitle("GlassReader")]
 [assembly: AssemblyDescription("透明悬浮文本阅读器")]
 [assembly: AssemblyProduct("GlassReader")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 // 声明按 .NET Framework 4.8 的行为运行（Win10/11 自带），这样 WPF 才会启用“每显示器 DPI”支持
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
@@ -45,6 +45,11 @@ namespace GlassReader
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void Run(string[] args)
         {
+            string file = args.Length > 0 ? args[0] : null;   // 支持把文件拖到 exe 图标上，或“打开方式”
+
+            // 已经有一份在运行（多半藏在托盘里）：让它把窗口显示出来，这一份直接退出
+            if (!MainWindow.ClaimSingleInstance(file)) return;
+
             Application app = new Application();
             app.ShutdownMode = ShutdownMode.OnMainWindowClose;
             app.DispatcherUnhandledException += delegate(object s, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
@@ -54,7 +59,6 @@ namespace GlassReader
                 e.Handled = true;
             };
 
-            string file = args.Length > 0 ? args[0] : null;   // 支持把 txt 拖到 exe 图标上，或“打开方式”
             MainWindow window = new MainWindow(file);
             app.MainWindow = window;
             app.Run(window);

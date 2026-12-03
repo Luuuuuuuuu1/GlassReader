@@ -90,7 +90,7 @@ namespace GlassReader
             AllowsTransparency = true;
             Background = Brushes.Transparent;
             ResizeMode = ResizeMode.CanResize;
-            ShowInTaskbar = true;
+            ShowInTaskbar = true;                      // 有了托盘图标之后按设置改，见 ApplyTaskbarButton
             MinWidth = 160;
             MinHeight = 60;
             AllowDrop = true;
@@ -115,15 +115,20 @@ namespace GlassReader
 
             BuildUi();
             ApplyStyle();
+            CreateTray();
+            ApplyTaskbarButton();
+            ListenForWake();
 
             SourceInitialized += OnSourceInitialized;
             Loaded += OnLoaded;
             Closing += delegate { if (hook != null) hook.Shutdown(); SaveAll(); };
+            Closed += delegate { RemoveTray(); };
+            IsVisibleChanged += delegate { UpdateHook(); };
             LocationChanged += delegate { BoundsChanged(); };
             SizeChanged += delegate { LayoutTopBar(); BoundsChanged(); };
             Activated += delegate { RefreshHook(); };
             Deactivated += delegate { UpdateHook(); };
-            StateChanged += delegate { UpdateHook(); };
+            StateChanged += delegate { OnStateChanged(); };
             MouseEnter += delegate { if (modalDepth == 0 && !chromeHeld) SetChrome(true); };
             MouseWheel += OnWheel;
             PreviewKeyDown += OnKey;
@@ -182,7 +187,7 @@ namespace GlassReader
             rightGroup = right;
             right.Orientation = Orientation.Horizontal;
             right.VerticalAlignment = VerticalAlignment.Top;
-            btnMin = Ui.IconButton(Icons.Minimize, "最小化  Esc", delegate { WindowState = WindowState.Minimized; });
+            btnMin = Ui.IconButton(Icons.Minimize, "最小化  Esc", delegate { HideWindow(); });
             right.Children.Add(btnMin);
             btnClose = Ui.IconButton(Icons.Close, "关闭", delegate { Close(); });
             right.Children.Add(btnClose);
@@ -300,7 +305,7 @@ namespace GlassReader
         void HoverTick(object sender, EventArgs e)
         {
             if (hwnd == IntPtr.Zero || modalDepth > 0) return;
-            if (WindowState == WindowState.Minimized)
+            if (!WindowShown)
             {
                 if (chromeVisible) SetChrome(false);
                 return;
@@ -799,7 +804,7 @@ namespace GlassReader
         void UpdateHook()
         {
             if (hook == null) return;
-            bool shown = WindowState != WindowState.Minimized;
+            bool shown = WindowShown;
             hkMode = st.GlobalWheel;
             hkTopmost = st.Topmost;
             hkReady = shown && modalDepth == 0 && view.Count > 0;
@@ -888,7 +893,7 @@ namespace GlassReader
                     case Key.Space: view.ScrollPages(shift ? -1 : 1); HoldChrome(false); break;
                     case Key.Home: if (plain) view.ScrollToStart(); else done = false; break;
                     case Key.End: if (plain) view.ScrollToEnd(); else done = false; break;
-                    case Key.Escape: if (plain) { ClosePopups(); WindowState = WindowState.Minimized; } else done = false; break;
+                    case Key.Escape: if (plain) HideWindow(); else done = false; break;
                     default: done = false; break;
                 }
             }

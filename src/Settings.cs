@@ -130,6 +130,7 @@ namespace GlassReader
         public bool Indent = false;           // 首行缩进两格
         public bool Shadow = false;           // 文字阴影（透明背景下更易读）
         public bool Topmost = true;           // 窗口置顶
+        public bool ShowInTaskbar = false;    // 在任务栏显示按钮；关掉后只留托盘图标
 
         public int WheelMode = 0;             // 滚轮每格：0 = 滚动若干行，1 = 翻一整页
         public int WheelLines = 3;            // 滚轮每格滚动的行数
@@ -231,6 +232,7 @@ namespace GlassReader
                 case "Indent": Indent = v == "1"; break;
                 case "Shadow": Shadow = v == "1"; break;
                 case "Topmost": Topmost = v == "1"; break;
+                case "ShowInTaskbar": ShowInTaskbar = v == "1"; break;
                 case "WheelMode": WheelMode = (int)D(v); break;
                 case "WheelLines": WheelLines = (int)D(v); break;
                 case "KeyLines": KeyLines = (int)D(v); break;
@@ -299,6 +301,7 @@ namespace GlassReader
             Line(sb, "Indent", Indent ? "1" : "0");
             Line(sb, "Shadow", Shadow ? "1" : "0");
             Line(sb, "Topmost", Topmost ? "1" : "0");
+            Line(sb, "ShowInTaskbar", ShowInTaskbar ? "1" : "0");
             Line(sb, "WheelMode", WheelMode.ToString(CultureInfo.InvariantCulture));
             Line(sb, "WheelLines", WheelLines.ToString(CultureInfo.InvariantCulture));
             Line(sb, "KeyLines", KeyLines.ToString(CultureInfo.InvariantCulture));

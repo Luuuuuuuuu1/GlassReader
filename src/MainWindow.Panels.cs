@@ -29,7 +29,7 @@ namespace GlassReader
         TextBlock textHex, backHex;
         MiniSlider sizeSlider, opacitySlider, lineSlider, paraSlider, marginSlider, wheelSlider, keySlider;
         TextBlock sizeValue, opacityValue, lineValue, paraValue, marginValue, wheelValue, keyValue;
-        ToggleSwitch swBold, swIndent, swShadow, swTop;
+        ToggleSwitch swBold, swIndent, swShadow, swTop, swTaskbar;
         TextBlock fontName;
         ShapePath fontChevron;
         VirtualList fontList;
@@ -704,9 +704,15 @@ namespace GlassReader
 
             sp.Children.Add(SectionHead("窗口", null, null));
             sp.Children.Add(Card(
-                SwitchRow("窗口置顶", "始终显示在其它窗口上面", out swTop, delegate(bool on) { st.Topmost = on; Changed(); UpdateHook(); })));
+                SwitchRow("窗口置顶", "始终显示在其它窗口上面", out swTop, delegate(bool on) { st.Topmost = on; Changed(); UpdateHook(); }),
+                SwitchRow("任务栏按钮", "关掉后只留右下角的托盘图标", out swTaskbar, delegate(bool on)
+                {
+                    st.ShowInTaskbar = on;
+                    ApplyTaskbarButton();
+                    ScheduleSave();
+                })));
 
-            TextBlock tips = Ui.Label("空格 / ← → 翻页 · Home / End 首尾 · Ctrl+滚轮 调字号 · Esc 最小化", Ui.FgFaint, 11);
+            TextBlock tips = Ui.Label("空格 / ← → 翻页 · Home / End 首尾 · Ctrl+滚轮 调字号 · Esc 隐藏", Ui.FgFaint, 11);
             tips.TextWrapping = TextWrapping.Wrap;
             tips.Margin = new Thickness(4, 10, 4, 0);
             sp.Children.Add(tips);
@@ -767,6 +773,7 @@ namespace GlassReader
             swIndent.IsOn = st.Indent;
             swShadow.IsOn = st.Shadow;
             swTop.IsOn = st.Topmost;
+            swTaskbar.IsOn = st.ShowInTaskbar;
 
             foreach (ThemeCard card in themeCards)
                 card.SetSelected(card.Back == st.BackColor && card.Fore == st.TextColor && card.Opacity100 == st.BackOpacity);
@@ -797,7 +804,7 @@ namespace GlassReader
                     break;
                 default:
                     globalHint.Text = st.Topmost
-                        ? "只要阅读窗口开着，滚轮在哪儿都是翻页，别的程序收不到滚轮。按 Esc 最小化即可暂停。"
+                        ? "只要阅读窗口开着，滚轮在哪儿都是翻页，别的程序收不到滚轮。按 Esc 隐藏窗口即可暂停。"
                         : "需要同时打开下面的“窗口置顶”才会始终生效；现在只在阅读窗口是当前窗口时生效。";
                     break;
             }
